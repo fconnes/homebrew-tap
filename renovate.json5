@@ -35,6 +35,15 @@
     // keeps an action added later pinned too.
     "helpers:pinGitHubActionDigests",
   ],
+  // The branch every update is opened on and merged into, filled by gesir
+  // from the repository's .gesir.toml: the default branch unless its record
+  // names another under [values]. A merge Renovate makes itself moves that
+  // branch, so a repository whose default branch deploys production on a
+  // human's word names its staging branch there. Renovate reads this file
+  // from the default branch alone, so the line takes effect once the config
+  // holding it reaches that branch, and the config must never reach it
+  // without the line.
+  baseBranchPatterns: ["$default"],
   // Every update waits for the repository's own weekly window, the one gesir
   // draws for it within the window its user's config names and records in
   // .gesir.toml: the branches, the pull requests and the merges Renovate makes
@@ -322,6 +331,18 @@
     {
       matchPackageNames: ["@types/node"],
       matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    // The CodeMirror packages an Obsidian plugin builds against are the ones
+    // the `obsidian` package declares as exact peers, so they move when
+    // obsidian moves its peers, by the hand that reads them, and never on
+    // their own: a bump past the peer leaves npm unable to resolve, the lock
+    // unregenerated and the whole npm group failing its artifact. Weighed
+    // against grouping them with obsidian, which reads `latest` and never
+    // moves through Renovate, and against fixing each branch by hand, which
+    // comes back every week. Revisit if obsidian drops the exact peers.
+    {
+      matchPackageNames: ["@codemirror/state", "@codemirror/view"],
       enabled: false,
     },
     // What runs only in CI, at any update type, major included. Their

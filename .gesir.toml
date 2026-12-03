@@ -7,7 +7,7 @@
 [catalog]
 url = "https://github.com/fconnes/gesir-catalog.git"
 rev = "latest"
-commit = "b315820fe062742a4db686245e7b2d4cb42ce035"
+commit = "40f9d5cd61fe1b3931b8a78717829eaf9d7fd3f1"
 dir = "catalog"
 
 [steps]
@@ -22,17 +22,14 @@ workflow = ["solo"]
 extras = ["attributes", "hooks", "os-ignores", "style", "make"]
 glue = ["solo-github", "make-github", "homebrew-tap-github", "make-github-renovate", "make-hooks", "solo-homebrew-tap-github"]
 
-[appointments]
-# The time this repository's scheduled jobs keep, in UTC: the minute, the
-# hour, the weekday (0 is Sunday) and the day of the month, drawn once
-# within the window the config allowed (`hours`, absent for the whole
-# day). Every later run fills the files it lays from these, so edit them
-# here to move the time.
-minute = 14
-hour = 1
-weekday = 6
-monthday = 19
-hours = [1, 4]
+[values]
+# This repository's own value of each value its catalog declares and its
+# files use, resolved once and read by every later run: edit one here to
+# change it, and `gesir update` fills the files holding its tokens. The
+# APPOINTMENT is the time its scheduled jobs keep, in UTC (weekday 0 is
+# Sunday; `hours` the window the hour was drawn in).
+APPOINTMENT = { minute = 14, hour = 1, weekday = 6, monthday = 19, hours = [1, 4] }
+RENOVATEBRANCH = "$default"
 
 [gitignore]
 # The gitignore.io snippets the .gitignore block holds, which `gesir
