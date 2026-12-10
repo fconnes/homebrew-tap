@@ -333,18 +333,6 @@
       matchUpdateTypes: ["major"],
       enabled: false,
     },
-    // The CodeMirror packages an Obsidian plugin builds against are the ones
-    // the `obsidian` package declares as exact peers, so they move when
-    // obsidian moves its peers, by the hand that reads them, and never on
-    // their own: a bump past the peer leaves npm unable to resolve, the lock
-    // unregenerated and the whole npm group failing its artifact. Weighed
-    // against grouping them with obsidian, which reads `latest` and never
-    // moves through Renovate, and against fixing each branch by hand, which
-    // comes back every week. Revisit if obsidian drops the exact peers.
-    {
-      matchPackageNames: ["@codemirror/state", "@codemirror/view"],
-      enabled: false,
-    },
     // What runs only in CI, at any update type, major included. Their
     // failure mode is a red gate, which is the test, and never a broken
     // install, so holding a major back would only delay what the run on the

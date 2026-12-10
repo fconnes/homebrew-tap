@@ -63,10 +63,13 @@ repos:
   # `verbose` is what shows that line on a commit that passes, pre-commit hiding
   # a passing hook's output otherwise, and it is this hook's alone: its output
   # is what tells a criterion checked from one nobody could check.
+  # The name says it on the summary line too, which pre-commit ends with
+  # "Passed" whichever way the entry went: "Skipped" is pre-commit's word for
+  # a hook it did not run, and no exit status of a hook that ran gives it.
   - repo: local
     hooks:
       - id: check-acceptance
-        name: check-acceptance
+        name: acceptance criteria (checked only where check-acceptance is installed)
         entry: sh -c 'command -v check-acceptance >/dev/null 2>&1 || { printf "check-acceptance is not on PATH, so the acceptance criteria are unchecked, not passed\n"; exit 0; }; exec check-acceptance'
         language: unsupported
         pass_filenames: false

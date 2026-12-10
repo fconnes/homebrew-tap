@@ -41,7 +41,7 @@
     // move into code spans.
     "MD033": false,
     // A top-level heading on the first line: much Markdown here is a fragment
-    // of a larger document, a rule module or a launcher's body opening on a
+    // of a larger document, a rule module or a request's body opening on a
     // second-level heading, a memory file on its text, a pull request
     // template on its prompt. Weighed against a directive in each, written
     // into every new fragment by hand. Revisit if fragments stop being
