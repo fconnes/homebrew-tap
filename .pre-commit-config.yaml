@@ -89,6 +89,28 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+  # A repository whose default branch moves only by fast-forwarding a staging
+  # branch, every change landing there first (the branch `.gesir.toml` names
+  # under `[values]` for Renovate's updates), refuses at the push a default
+  # branch whose new commit the remote's staging branch does not hold yet, as
+  # this clone last fetched it: the staging branch is landed and pushed first,
+  # the default branch fast-forwarded to it on its owner's word. Where the
+  # updates land on the default branch itself, the hook passes at once. Weighed
+  # against a ruleset on the forge, which restricts who moves a branch but
+  # cannot restrict it to what another branch already holds, and against
+  # pre-commit-hooks' no-commit-to-branch, which runs at the commit and so lets
+  # through a fast-forward and a commit a tool made elsewhere. pre-commit names
+  # the hook one ref of a push, the first carrying commits, so the default
+  # branch is pushed alone, never beside another branch.
+  - repo: local
+    hooks:
+      - id: default-branch-after-landing-branch
+        name: default branch only after the landing branch
+        entry: sh -c 'b=\$default; case $b in \$default) exit 0;; esac; r=${PRE_COMMIT_REMOTE_NAME:-origin}; d=$(git symbolic-ref --quiet --short "refs/remotes/$r/HEAD") || d=main; d=${d#"$r/"}; [ "${PRE_COMMIT_REMOTE_BRANCH:-}" = "refs/heads/$d" ] || exit 0; git merge-base --is-ancestor "${PRE_COMMIT_TO_REF:-}" "refs/remotes/$r/$b" 2>/dev/null && exit 0; printf "%s moves only to what %s/%s already holds, so land and push %s first, then fast-forward %s to it on the word of its owner\n" "$d" "$r" "$b" "$b" "$d" >&2; exit 1'
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
   # Delegate linting to the Makefile so there is only one source of truth: this
   # hook runs exactly what `make lint` does on every commit. `make check` is the
   # gate to run before pushing; what it adds beyond lint differs per project.
