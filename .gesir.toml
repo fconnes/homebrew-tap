@@ -7,7 +7,7 @@
 [catalog]
 url = "https://github.com/fconnes/gesir-catalog.git"
 rev = "latest"
-commit = "2336219f59092e76578e1bd5c09ba9fa281878df"
+commit = "e74ee70d53c07023a0fc2b8ea31fe820afaff78f"
 dir = "catalog"
 
 [steps]

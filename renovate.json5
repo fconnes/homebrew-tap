@@ -56,6 +56,18 @@
   // Revisit if the owner wants updates as they come again.
   schedule: ["* 1-4 * * 6"],
   automergeSchedule: ["* 1-4 * * 6"],
+  // A branch waiting for the window is left as it is until the window opens,
+  // against Renovate's default (`updateNotScheduled: true`), which rebases it
+  // each time the base branch moves, on any day. Each rebase is a whole run of
+  // the gate, and it buys nothing: the branch merges only inside the window,
+  // where Renovate brings it up to date again before merging it, and on a
+  // macOS gate each run bills ten times the base rate. A security fix is
+  // untouched, its `schedule: []` putting it in no window. Weighed
+  // against the default, which keeps a branch held for a human fresh between
+  // windows: that human now reads a branch as the last window left it, and
+  // asks for a rebase from its pull request where it matters. Revisit if a
+  // stale branch held for a human is merged and breaks the base branch.
+  updateNotScheduled: false,
   // The hourly cap lifted, against Renovate's own default of two pull
   // requests an hour: inside a window of a few hours that default would push
   // the rest of a week's updates to the next one. Revisit if a window turns
@@ -134,17 +146,10 @@
   // above all, which is the half that runs with credentials in CI rather than
   // on a user's machine long after.
   minimumReleaseAge: "7 days",
-  // This only ever reaches a pull request that needs a human. `assignAutomerge`
-  // defaults to false, so Renovate assigns nothing it means to merge itself
-  // "unless it fails status checks": what lands in the assigned list is what is
-  // left to do, and the list empties itself as the gate goes green. Who is
-  // assigned is read from the repository's CODEOWNERS, a file the project owns:
-  // this config is the same bytes in every repository, so a login written here
-  // would be one nobody could fill in without the next update putting the
-  // placeholder back. The owner there is the forge *user* who reviews, a
-  // personal account even where the repository lives under an organization,
-  // which cannot be an assignee.
-  assigneesFromCodeOwners: true,
+  // Nobody is assigned and no reviewer is requested: what waits for a human is
+  // read from the forge by the owner's triage of the dependency bots, so a
+  // notification per pull request would reach nobody who acts on it. Renovate
+  // assigns nothing by default.
   // The manager names are Renovate's own and are not guessable, and the
   // documentation's list does not say which one claims a file:
   // `renovate --platform=local --dry-run` over a repository does, reporting
@@ -180,6 +185,26 @@
     // null would also undo the monorepo grouping and split eslint from
     // @eslint/js, two packages that only install together.
     { matchManagers: ["npm", "bun"], matchUpdateTypes: ["!major"], groupName: "npm" },
+    // The Rust crates a manifest names, at a patch or a minor, in one branch,
+    // as the npm ones are, rather than one branch per crate: Renovate merges
+    // one branch a run and rebases every other open branch once the base
+    // moves, so five crates cost five runs of the gate, then four, then three,
+    // inside a single window. Majors arrive alone, for the npm rule's reason.
+    // Narrowed to the crates a
+    // `[dependencies]` or a `[workspace.dependencies]` table names, so that a
+    // dev-dependency or a build-dependency, which the automerge below leaves
+    // to a human, never holds the group with it; a workspace's crates are left
+    // to a human too, the automerge naming no workspace depType, so its group
+    // waits for one as each of its crates did. Weighed against a branch per
+    // crate, which lets the others merge past one that turns the gate red: a
+    // red group is now read in its pull request. Revisit if a red group comes
+    // to hold the crates back week after week.
+    {
+      matchManagers: ["cargo"],
+      matchDepTypes: ["dependencies", "workspace.dependencies"],
+      matchUpdateTypes: ["!major"],
+      groupName: "cargo",
+    },
     // An `overrides` entry moves its range, never its lock alone. A release
     // inside the range is otherwise a lock-only update, which Renovate runs as
     // `npm install --package-lock-only <name>@<version>`: npm reads the name as
@@ -212,7 +237,13 @@
       matchDepTypes: ["uses-with", "github-runner"],
       groupName: null,
     },
-    { matchManagers: ["custom.regex"], groupName: "workflow tools" },
+    // The tools a workflow installs in a `run:` step, in the actions' branch
+    // rather than one of their own: the two arrive in the same windows, and
+    // the first merged rebased the other, a second run of a gate that may bill
+    // ten times the base rate. Both automerge on the same terms below. Weighed
+    // against a group of their own, which kept an action's failure from
+    // holding a tool back; revisit if one often does.
+    { matchManagers: ["custom.regex"], groupName: "actions" },
     // The runner images a test matrix lists, which the custom manager below
     // reads, the actions manager reading `runs-on` alone: out of that group
     // and held out of its automerge, as the `runs-on` images are. Each shares
